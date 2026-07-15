@@ -1,7 +1,6 @@
-
-import React from 'react';
-import { useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import React from "react";
+import { useNavigate } from "react-router-dom";
+import axios from "axios";
 
 const FinishRide = (props) => {
   const navigate = useNavigate();
@@ -13,77 +12,120 @@ const FinishRide = (props) => {
         {}, // empty body since rideId is in query
         {
           headers: {
-            Authorization: `Bearer ${localStorage.getItem('captainToken')}`,
+            Authorization: `Bearer ${localStorage.getItem("captainToken")}`,
           },
-        }
+        },
       );
 
       if (response.status === 200) {
-        navigate('/captainhome');
+        navigate("/captainhome");
       }
     } catch (error) {
-      console.error('Error ending ride:', error);
-      alert('Failed to finish the ride. Please try again.');
+      console.error("Error ending ride:", error);
+      alert("Failed to finish the ride. Please try again.");
     }
   }
 
   return (
-    <div>
-      <h5
-        className="p-1 text-center w-[93%] absolute top-0"
-        onClick={() => props.setFinishRidePanel(false)}
-      >
-        <i className="text-3xl text-gray-200 ri-arrow-down-wide-line"></i>
-      </h5>
-      <h3 className="text-2xl font-semibold mb-5">Finish this Ride</h3>
-      <div className="flex items-center justify-between p-4 border-2 border-yellow-400 rounded-lg mt-4">
-        <div className="flex items-center gap-3">
-          <img
-            className="h-12 w-12 rounded-full object-cover"
-            src="https://i.pinimg.com/236x/af/26/28/af26280b0ca305be47df0b799ed1b12b.jpg"
-            alt="User"
-          />
-          <h2 className="text-lg font-medium">{props.ride?.user?.fullName}</h2>
+  <div className="relative w-full max-w-md mx-auto bg-white rounded-3xl p-6 shadow-xl">
+
+    {/* Drag Handle */}
+    <div
+      className="flex justify-center mb-4 cursor-pointer"
+      onClick={() => props.setFinishRidePanel(false)}
+    >
+      <div className="w-14 h-1.5 bg-gray-300 rounded-full"></div>
+    </div>
+
+    {/* Heading */}
+    <h2 className="text-2xl font-bold text-center mb-6 text-gray-800">
+      Finish Ride
+    </h2>
+
+    {/* Passenger Card */}
+    <div className="flex items-center justify-between bg-yellow-50 border border-yellow-300 rounded-2xl p-4 shadow-sm">
+
+      <div className="flex items-center gap-3">
+        <img
+          className="h-14 w-14 rounded-full object-cover border-2 border-white shadow"
+          src="https://i.pinimg.com/236x/af/26/28/af26280b0ca305be47df0b799ed1b12b.jpg"
+          alt="User"
+        />
+
+        <div>
+          <h3 className="text-lg font-semibold text-gray-800">
+            {props.ride?.user?.fullName}
+          </h3>
+          <p className="text-sm text-gray-500">Passenger</p>
         </div>
-        <h5 className="text-lg font-semibold">2.2 KM</h5>
       </div>
 
-      <div className="flex gap-2 justify-between flex-col items-center">
-        <div className="w-full mt-5">
-          <div className="flex items-center gap-5 p-3 border-b-2">
-            <i className="ri-map-pin-user-fill"></i>
-            <div>
-              <h3 className="text-lg font-medium">562/11-A</h3>
-              <p className="text-sm -mt-1 text-gray-600">{props.ride?.pickup}</p>
-            </div>
-          </div>
-          <div className="flex items-center gap-5 p-3 border-b-2">
-            <i className="text-lg ri-map-pin-2-fill"></i>
-            <div>
-              <h3 className="text-lg font-medium">562/11-A</h3>
-              <p className="text-sm -mt-1 text-gray-600">{props.ride?.destination}</p>
-            </div>
-          </div>
-          <div className="flex items-center gap-5 p-3">
-            <i className="ri-currency-line"></i>
-            <div>
-              <h3 className="text-lg font-medium">₹{props.ride?.fare}</h3>
-              <p className="text-sm -mt-1 text-gray-600">Cash Cash</p>
-            </div>
-          </div>
-        </div>
-
-        <div className="mt-10 w-full">
-          <button
-            onClick={endRide}
-            className="w-full mt-5 flex text-lg justify-center bg-green-600 text-white font-semibold p-3 rounded-lg"
-          >
-            Finish Ride
-          </button>
-        </div>
+      <div className="bg-white px-4 py-2 rounded-xl shadow-sm">
+        <p className="text-lg font-bold text-gray-800">2.2 KM</p>
       </div>
     </div>
-  );
+
+    {/* Ride Details */}
+    <div className="mt-6 space-y-4">
+
+      {/* Pickup */}
+      <div className="flex items-start gap-4 bg-gray-50 rounded-xl p-4 shadow-sm">
+        {/* <div className="h-10 w-10 flex items-center justify-center rounded-full bg-green-100">
+          <i className="ri-map-pin-user-fill text-green-600 text-lg"></i>
+        </div> */}
+
+        <div>
+          <p className="text-gray-800 font-medium">
+            {props.ride?.pickup}
+          </p>
+        </div>
+      </div>
+
+      {/* Destination */}
+      <div className="flex items-start gap-4 bg-gray-50 rounded-xl p-4 shadow-sm">
+        <div className="h-10 w-10 flex items-center justify-center rounded-full bg-red-100">
+          <i className="ri-map-pin-2-fill text-red-600 text-lg"></i>
+        </div>
+
+        <div>
+          <p className="text-xs uppercase tracking-wide text-gray-500">
+            Destination
+          </p>
+
+          <p className="text-gray-800 font-medium">
+            {props.ride?.destination}
+          </p>
+        </div>
+      </div>
+
+      {/* Fare */}
+      <div className="flex items-center justify-between bg-green-50 rounded-xl p-4 shadow-sm">
+        <div className="flex items-center gap-3">
+          <div className="h-10 w-10 rounded-full bg-green-100 flex items-center justify-center">
+            <i className="ri-currency-line text-green-600"></i>
+          </div>
+
+          <div>
+            <p className="text-sm text-gray-500">Payment</p>
+            <p className="font-semibold">Cash</p>
+          </div>
+        </div>
+
+        <h3 className="text-2xl font-bold text-green-600">
+          ₹{props.ride?.fare}
+        </h3>
+      </div>
+    </div>
+
+    {/* Finish Button */}
+    <button
+      onClick={endRide}
+      className="w-full mt-8 bg-green-600 hover:bg-green-700 transition duration-300 text-white text-lg font-semibold py-4 rounded-2xl shadow-lg"
+    >
+      Finish Ride
+    </button>
+  </div>
+);
 };
 
 export default FinishRide;
