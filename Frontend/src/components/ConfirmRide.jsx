@@ -48,6 +48,14 @@
 import React from "react";
 
 const ConfirmRide = (props) => {
+  const confirmRide = async () => {
+    const result = await props.createRide();
+    if (!result) return;
+
+    props.setVehicleFound(true);
+    props.setConfirmRidePanel(false);
+  };
+
   return (
     <div className="flex-1 w-full flex flex-col justify-center items-center overflow-y-auto px-5">
       {/* Drag Handle */}
@@ -123,11 +131,7 @@ const ConfirmRide = (props) => {
       {/* Bottom Button */}
       <div className="w-full pb-4 pt-2">
         <button
-          onClick={() => {
-            props.setVehicleFound(true);
-            props.setConfirmRidePanel(false);
-            props.createRide();
-          }}
+          onClick={confirmRide}
           className="w-full py-4 bg-green-600 hover:bg-green-700 active:scale-95 transition-all duration-200 rounded-xl text-white font-semibold text-lg shadow-lg"
         >
           Confirm Ride

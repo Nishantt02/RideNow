@@ -90,11 +90,18 @@ function initializeSocket(server) {
 const sendMessageToSocketId = (socketId, messageObject) => {
   console.log("📤 Sending message:", messageObject);
 
-  if (io) {
-    io.to(socketId).emit(messageObject.event, messageObject.data);
-  } else {
+  if (!io) {
     console.log('❌ Socket.io not initialized.');
+    return Promise.resolve(false);
   }
+
+  return new Promise((resolve) => {
+    io.to(socketId)
+      .timeout(2000)
+      .emit(messageObject.event, messageObject.data, (error) => {
+        resolve(!error);
+      });
+  });
 };
 
 export { initializeSocket, sendMessageToSocketId };

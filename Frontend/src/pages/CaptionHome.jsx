@@ -31,10 +31,12 @@ const CaptainHome = () => {
             return;
         }
 
-        socket.emit('join', {
+        const joinCaptain = () => socket.emit('join', {
             userId: captain._id,
             userType: 'captain'
         });
+        if (socket.connected) joinCaptain();
+        socket.on('connect', joinCaptain);
         
         // Defines a function that retrieves the captain's current location and sends it to the server evry 10 sec
         const updateLocation = () => {
@@ -54,14 +56,18 @@ const CaptainHome = () => {
         const locationInterval = setInterval(updateLocation, 10000);
         updateLocation();
 
-        return () => clearInterval(locationInterval);
+        return () => {
+            clearInterval(locationInterval);
+            socket.off('connect', joinCaptain);
+        };
     }, [socket, captain]); // Add navigate as a dependency
 
     useEffect(() => {
-        const handleNewRide = (data) => {
+        const handleNewRide = (data, acknowledge) => {
             console.log(data);
             setRide(data);
             setRidePopupPanel(true);
+            acknowledge?.({ received: true });
         };
 
         socket.on('new-ride', handleNewRide);

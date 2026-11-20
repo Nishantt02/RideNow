@@ -41,25 +41,16 @@ const Home = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    console.log("👀 Full user object:", user);
-
-    // Try multiple ways to get the ID
     const userId = user?._id || user?.id || user?.user?._id || user?._doc?._id;
-
-    console.log("🧩 Extracted userId:", userId);
-
     if (!userId) {
-      console.warn("❌ No userId found, skipping socket.emit.");
       return;
     }
 
-    const payload = {
-      userId,
-      userType: "user",
-    };
+    const joinUser = () => socket.emit("join", { userId, userType: "user" });
+    if (socket.connected) joinUser();
+    socket.on("connect", joinUser);
 
-    console.log("✅ Emitting join with payload:", payload);
-    socket.emit("join", payload);
+    return () => socket.off("connect", joinUser);
   }, [socket, user]);
 
   useEffect(() => {
@@ -265,11 +256,13 @@ const Home = () => {
 
       console.log("Ride created successfully:", response.data);
       setRide(response.data.ride); // Store the ride details in state
+      return response.data;
     } catch (error) {
       console.error(
         "Error creating ride:",
         error.response ? error.response.data : error.message,
       );
+      return null;
     }
   }
 

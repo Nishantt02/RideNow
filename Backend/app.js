@@ -12,7 +12,7 @@ import captionroutes from "./routes/caption.routes.js";
 import maprouter from "./routes/map.routes.js";
 import ridesrouter from "./routes/rides.routes.js";
 import paymentRouter from "./routes/paymentRouter.js";
-import webhookRoute from "./routes/webhook.routes.js"; // ✅ ADD THIS
+import webhookRoute from "./routes/webhook.routes.js"; 
 
 const app = express();
 const __dirname = path.resolve();

@@ -50,22 +50,26 @@ const registerRides = async (req, res) => {
       _id: rides._id,
     }).populate("user");
 
-    captainsInRadius.forEach((captain) => {
-      if (!captain.socketId) {
-        return;
-      }
+    const captainDeliveryResults = await Promise.all(
+      captainsInRadius
+        .filter((captain) => captain.socketId)
+        .map((captain) =>
+          sendMessageToSocketId(captain.socketId, {
+            event: "new-ride",
+            // Captains need passenger and trip details, but not the ride OTP.
+            data: { ...rideWithUser.toObject(), otp: undefined },
+          }),
+        ),
+    );
+    const notifiedCaptains = captainDeliveryResults.filter(Boolean).length;
 
-      sendMessageToSocketId(captain.socketId, {
-        event: "new-ride",
-        data: rideWithUser,
-      });
-    });
-
-    console.log("Ride broadcasted to captains:", captainsInRadius.length);
+    console.log(
+      `Ride delivered to ${notifiedCaptains}/${captainDeliveryResults.length} captain socket listeners`,
+    );
 
     return res.status(201).json({
       ride: rideWithUser,
-      notifiedCaptains: captainsInRadius.length,
+      notifiedCaptains,
     });
   } catch (error) {
     console.error(error);
